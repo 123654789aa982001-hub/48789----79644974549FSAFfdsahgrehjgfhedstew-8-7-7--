@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم وإدارة عصابات نورث</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <!-- شاشة الإعداد: تظهر فقط لو لسه محطتش بيانات Supabase -->
+    <div id="config-gate" style="display:none;">
+        <div class="auth-card config-card">
+            <div class="auth-icon"><i class="fa-solid fa-gear"></i></div>
+            <h2>الموقع محتاج إعداد أول مرة</h2>
+            <p>افتح ملف <code>script.js</code> وحط رابط ومفتاح مشروع Supabase بتاعك في أول سطرين، زي ما موضح في ملف <code>SETUP.md</code> اللي جنب الملفات.</p>
+        </div>
+    </div>
+
+    <!-- واجهة تسجيل الدخول -->
+    <div id="auth-gate">
+        <div class="auth-card">
+            <div class="auth-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <h2>تسجيل الدخول</h2>
+            <p>سجّل دخولك بحسابك عشان توصل للوحة تحكم عصابات نورث</p>
+            <div class="auth-input-group">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" id="email-field" class="auth-input" placeholder="البريد الإلكتروني" autocomplete="username">
+            </div>
+            <div class="auth-input-group">
+                <i class="fa-solid fa-key"></i>
+                <input type="password" id="password-field" class="auth-input" placeholder="كلمة المرور" autocomplete="current-password" onkeypress="handleAuthKeyPress(event)">
+            </div>
+            <button class="auth-btn" id="login-btn" onclick="handleLoginClick()">تسجيل الدخول</button>
+            <div class="auth-error" id="auth-error-msg"></div>
+        </div>
+    </div>
+
+    <!-- واجهة الموقع الرئيسية -->
+    <div class="wrapper" id="main-app-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-brand"><i class="fa-solid fa-shield-halved"></i> <span>عصابات نورث</span></div>
+            <ul class="sidebar-menu">
+                <li class="menu-item active" onclick="switchSection('sac-section', this)"><i class="fa-solid fa-file-signature"></i> <span>دليل الصك</span></li>
+                <li class="menu-item" onclick="switchSection('blacklist-section', this)"><i class="fa-solid fa-user-slash"></i> <span>دليل البلاك لست</span></li>
+                <li class="menu-item" onclick="switchSection('ban-section', this)"><i class="fa-solid fa-hammer"></i> <span>دليل البان</span></li>
+                <li class="menu-item" onclick="switchSection('archive-section', this)"><i class="fa-solid fa-boxes-stacked"></i> <span>صور الأرشيف</span></li>
+                <li class="menu-item" onclick="switchSection('tables-section', this)"><i class="fa-solid fa-table-list"></i> <span>جداول إدارة نورث</span></li>
+            </ul>
+            <ul class="sidebar-footer">
+                <li class="menu-item user-email-item" id="current-user-label"><i class="fa-solid fa-user"></i> <span id="current-user-email"></span></li>
+                <li class="menu-item logout-item" onclick="handleLogoutClick()"><i class="fa-solid fa-right-from-bracket"></i> <span>تسجيل الخروج</span></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div id="sac-section" class="section-content active">
+                <div class="page-header"><div class="page-title"><h1>📋 قسم دليل الصك</h1><p>إدارة صكوك العصابات</p></div></div>
+                <div class="card">
+                    <div class="upload-area" onclick="triggerUniversalUpload('sac')"><i class="fa-solid fa-cloud-arrow-up"></i><p>اضغط هنا لإضافة رابط ويب دليل</p></div>
+                    <div class="files-grid" id="sac-files-container"></div>
+                </div>
+            </div>
+
+            <div id="blacklist-section" class="section-content">
+                <div class="page-header"><div class="page-title"><h1>🚫 قسم دليل البلاك لست</h1><p>إدارة البلاك لست</p></div></div>
+                <div class="card">
+                    <div class="upload-area" onclick="triggerUniversalUpload('blacklist')"><i class="fa-solid fa-cloud-arrow-up"></i><p>اضغط هنا لإضافة رابط ويب دليل</p></div>
+                    <div class="files-grid" id="blacklist-files-container"></div>
+                </div>
+            </div>
+
+            <div id="ban-section" class="section-content">
+                <div class="page-header"><div class="page-title"><h1>🔨 قسم دليل البان</h1><p>إدارة البان</p></div></div>
+                <div class="card">
+                    <div class="upload-area" onclick="triggerUniversalUpload('ban')"><i class="fa-solid fa-cloud-arrow-up"></i><p>اضغط هنا لإضافة رابط ويب دليل</p></div>
+                    <div class="files-grid" id="ban-files-container"></div>
+                </div>
+            </div>
+
+            <div id="archive-section" class="section-content">
+                <div class="page-header"><div class="page-title"><h1>🖼️ قسم صور الأرشيف</h1><p>أرشيف الروابط المرجعية والصور</p></div></div>
+                <div class="card">
+                    <div class="upload-area" onclick="triggerUniversalUpload('archive')"><i class="fa-solid fa-cloud-arrow-up"></i><p>اضغط هنا لإضافة رابط ويب مرجعي</p></div>
+                    <div class="files-grid" id="archive-files-container"></div>
+                </div>
+            </div>
+
+            <div id="tables-section" class="section-content">
+                <div class="page-header"><div class="page-title"><h1>⚔️ جدول إدارة عصابات نورث</h1><p>إدارة بيانات وإحصائيات عصابات ومافيا نورث</p></div></div>
+                <div class="table-nav-container">
+                    <div class="tables-section-nav">
+                        <button class="table-tab-btn active" id="tab-regular" onclick="switchTable('regular')">العصابات العادية</button>
+                        <button class="table-tab-btn" id="tab-mafia" onclick="switchTable('mafia')">المافيا</button>
+                    </div>
+                    <div class="table-actions-container">
+                        <button class="btn-add-row" onclick="addNewRowClick()"><i class="fa-solid fa-plus"></i> إضافة صف جديد +</button>
+                        <button class="btn-save-table" onclick="saveTableDataClick()"><i class="fa-solid fa-floppy-disk"></i> حفظ البيانات</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="gangs-table">
+                        <thead>
+                            <tr>
+                                <th>Gang Name</th><th>Gang Owner - ID</th><th>Gang Co Owner</th><th>Max Member</th><th>Warns</th><th>Create Day</th><th>Renewal Date</th><th>End Date</th><th>Gov</th><th>Week Points</th><th>Last Week Points</th><th>Bandana Color</th><th>#Faction ID</th><th>إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-rows-body"></tbody>
+                    </table>
+                </div>
+                <div class="sub-section-title"><i class="fa-solid fa-triangle-exclamation"></i> أرشيف أدلة وإثباتات الورنات المرفوعة (Warns Log)</div>
+                <div class="card">
+                    <div class="upload-area" onclick="triggerUniversalUpload('warns')"><i class="fa-solid fa-plus"></i><p>اضغط هنا لإضافة رابط إثبات وورن جديد (Warn Proof)</p></div>
+                    <div class="files-grid" id="warns-files-container"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast" id="save-toast">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
